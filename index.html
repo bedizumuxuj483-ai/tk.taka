@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Somiti App</title>
+<style>
+body{font-family:'Segoe UI',sans-serif;background:#f7f9fc;margin:0;padding:0;color:#333;}
+.page{display:none;padding:30px;max-width:500px;margin:40px auto;background:#fff;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+input,select,button{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #ccc;}
+button{cursor:pointer;font-size:16px;}
+button:hover{opacity:0.9;}
+#loginBtn{background:#2c3e50;color:white;}
+#registerBtn,#gotoRegister{background:#2980b9;color:white;}
+.logoutBtn{background:#7f8c8d;color:white;}
+.plan{border:1px solid #ddd;padding:15px;border-radius:12px;margin:12px 0;background:white;box-shadow:0 2px 6px rgba(0,0,0,0.05);}
+.plan button{background:#198754;color:white;border:none;padding:10px;width:100%;border-radius:8px;}
+.balanceBox{padding:15px;background:#e8fff1;border-left:6px solid #198754;border-radius:12px;margin:15px 0;font-size:20px;text-align:center;font-weight:bold;color:#198754;}
+.admin-menu button{width:48%;margin:5px 1%;padding:10px;border-radius:8px;}
+.req-box{background:#ffe;padding:12px;margin-bottom:12px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.1);}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="page">
+<h2>🔐 লগইন</h2>
+<input id="loginNumber" placeholder="ফোন নম্বর">
+<input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
+<button id="loginBtn" onclick="loginUser()">লগইন</button>
+<button id="gotoRegister" onclick="showPage('registerPage')">রেজিস্ট্রেশন</button>
+</div>
+
+<!-- REGISTER PAGE -->
+<div id="registerPage" class="page">
+<h2>📝 রেজিস্ট্রেশন</h2>
+<input id="regName" placeholder="নাম">
+<input id="regNumber" placeholder="ফোন নম্বর">
+<input id="regPassword" type="password" placeholder="পাসওয়ার্ড">
+<button id="registerBtn" onclick="registerUser()">রেজিস্টার</button>
+<button class="logoutBtn" onclick="showPage('loginPage')">ফিরে যান</button>
+</div>
+
+<!-- HOME PAGE -->
+<div id="homePage" class="page">
+<h2>📊 ড্যাশবোর্ড</h2>
+<div class="balanceBox">ব্যালেন্স: <span id="userBalance">0</span> টাকা</div>
+
+<div class="plan">
+<h3>৪০০ টাকা প্ল্যান</h3>
+<p>প্রতিদিন আয়: ৪০</p>
+<button onclick="selectPlan(400)">এখনই নিন</button>
+</div>
+
+<div class="plan">
+<h3>৭০০ টাকা প্ল্যান</h3>
+<p>প্রতিদিন আয়: ৮০</p>
+<button onclick="selectPlan(700)">এখনই নিন</button>
+</div>
+
+<div class="plan">
+<h3>১২০০ টাকা প্ল্যান</h3>
+<p>প্রতিদিন আয়: ১৩০</p>
+<button onclick="selectPlan(1200)">এখনই নিন</button>
+</div>
+
+<button onclick="showPage('withdrawPage')">💸 টাকা উত্তোলন</button>
+<button class="logoutBtn" onclick="logout()">লগআউট</button>
+<button id="adminBtn" style="display:none;background:#e74c3c;color:white;" onclick="showPage('adminMenu')">👑 এডমিন</button>
+</div>
+
+<!-- PAYMENT PAGE -->
+<div id="paymentPage" class="page">
+<h2>💰 পেমেন্ট করুন</h2>
+<p>বিকাশ/নগদ নাম্বার:</p>
+<h3 style="color:#198754">01953138485</h3>
+<p>টাকা পাঠিয়ে স্ক্রিনশট পাঠান অ্যাডমিনকে।</p>
+<button id="confirmPaymentBtn" onclick="confirmPayment()" style="background:#ff9800;color:white;">Confirm</button>
+<div style="display:flex; gap:10px; margin-top:15px;">
+<button onclick="showPage('homePage')" style="flex:1; background:#198754">হোমে যান</button>
+<a href="https://www.facebook.com/md.roman.123" target="_blank"
+style="flex:1;text-align:center;text-decoration:none;padding:14px;border-radius:10px;background:#dc3545;color:white;font-size:16px;">এডমিন</a>
+</div>
+</div>
+
+<!-- WITHDRAW PAGE -->
+<div id="withdrawPage" class="page">
+<h2>💸 টাকা উত্তোলন</h2>
+<input id="withdrawNumber" placeholder="ফোন নম্বর">
+<input id="withdrawAmount" placeholder="টাকার পরিমাণ লিখুন">
+<select id="withdrawMethod">
+<option value="">-- বিকাশ/নগদ নির্বাচন করুন --</option>
+<option value="বিকাশ">বিকাশ</option>
+<option value="নগদ">নগদ</option>
+</select>
+<button onclick="withdrawMoney()">Submit</button>
+<button class="logoutBtn" onclick="showPage('homePage')">ফিরে যান</button>
+</div>
+
+<!-- ADMIN MENU -->
+<div id="adminMenu" class="page">
+<h2>👑 এডমিন প্যানেল</h2>
+<div class="admin-menu">
+<button onclick="showWithdrawRequestsAdmin()">Withdraw Requests</button>
+<button onclick="showPaymentRequestsAdmin()">Payment Requests</button>
+<button onclick="showBalanceAdjust()">Balance Adjust</button>
+</div>
+<button class="logoutBtn" onclick="logout()">লগআউট</button>
+</div>
+
+<!-- ADMIN PAGES -->
+<div id="adminWithdrawRequests" class="page">
+<h2>💸 Withdraw Requests</h2>
+<div id="adminWithdrawList"></div>
+<button class="logoutBtn" onclick="showPage('adminMenu')">ফিরে যান</button>
+</div>
+
+<div id="adminPaymentRequests" class="page">
+<h2>💳 Payment Requests</h2>
+<div id="adminPaymentList"></div>
+<button class="logoutBtn" onclick="showPage('adminMenu')">ফিরে যান</button>
+</div>
+
+<div id="adminBalanceAdjust" class="page">
+<h2>💰 টাকা কম/বেশি করুন</h2>
+<div id="balanceAdjustList"></div>
+<button class="logoutBtn" onclick="showPage('adminMenu')">ফিরে যান</button>
+</div>
+
+<script>
+// ---------------- LOCAL STORAGE ----------------
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let balances = JSON.parse(localStorage.getItem("balances")) || {};
+let withdraws = JSON.parse(localStorage.getItem("withdraws")) || [];
+let paymentRequests = JSON.parse(localStorage.getItem("paymentRequests")) || [];
+let currentUser = localStorage.getItem("loggedUser");
+
+// ---------------- ADMIN ----------------
+const adminNumber = "01953138485";
+const adminPassword = "123123";
+
+// ---------------- HELPERS ----------------
+function showPage(id){
+    document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+    document.getElementById(id).style.display="block";
+}
+function normalizeNumber(num){
+    return String(num).trim().replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
+}
+function normalize(v){ return String(v).trim(); }
+
+// ---------------- REGISTER ----------------
+function registerUser(){
+    let name = normalize(regName.value);
+    let number = normalizeNumber(regNumber.value);
+    let pass = normalize(regPassword.value);
+    if(!name || !number || !pass) return alert("সব ঘর পূরণ করুন");
+    if(users.some(u => u.number === number)) return alert("এই নাম্বারে একাউন্ট আছে");
+    users.push({name, number, pass});
+    localStorage.setItem("users", JSON.stringify(users));
+    balances[number] = 0;
+    localStorage.setItem("balances", JSON.stringify(balances));
+    alert("রেজিস্ট্রেশন সফল");
+    showPage("loginPage");
+}
+
+// ---------------- LOGIN ----------------
+function loginUser(){
+    let number = normalizeNumber(loginNumber.value);
+    let pass = normalize(loginPassword.value);
+
+    if(number===adminNumber && pass===adminPassword){
+        currentUser = number;
+        localStorage.setItem("loggedUser", number);
+        showPage("adminMenu");
+        document.getElementById("adminBtn").style.display="block";
+        return;
+    }
+
+    let user = users.find(u=>u.number===number && u.pass===pass);
+    if(!user) return alert("ভুল নম্বর বা পাসওয়ার্ড");
+
+    currentUser = number;
+    localStorage.setItem("loggedUser", number);
+    if(!balances[currentUser]) balances[currentUser] = 0;
+    localStorage.setItem("balances", JSON.stringify(balances));
+    showPage("homePage");
+    loadUserData();
+}
+
+// ---------------- AUTO LOGIN ----------------
+if(currentUser){
+    if(currentUser===adminNumber){
+        showPage("adminMenu");
+        document.getElementById("adminBtn").style.display="block";
+    } else {
+        showPage("homePage");
+        if(!balances[currentUser]) balances[currentUser]=0;
+        localStorage.setItem("balances", JSON.stringify(balances));
+        loadUserData();
+    }
+} else {
+    showPage("loginPage");
+}
+
+// ---------------- LOAD DATA ----------------
+function loadUserData(){
+    document.getElementById("userBalance").innerText = balances[currentUser];
+}
+
+// ---------------- SELECT PLAN ----------------
+function selectPlan(amount){
+    let daily = amount===400?40:amount===700?80:130;
+    paymentRequests.push({number:currentUser, planPrice:amount, dailyIncome:daily, status:"pending"});
+    localStorage.setItem("paymentRequests", JSON.stringify(paymentRequests));
+    showPage("paymentPage");
+}
+
+// ---------------- CONFIRM PAYMENT ----------------
+function confirmPayment(){
+    alert("২৪ ঘন্টা অপেক্ষা করুন");
+}
+
+// ---------------- WITHDRAW ----------------
+function withdrawMoney(){
+    let number = normalizeNumber(withdrawNumber.value); // যেকোনো নাম্বার দিতে পারবে
+    let amt = parseInt(withdrawAmount.value);
+    let method = withdrawMethod.value;
+
+    if(!number || !amt || !method) return alert("সব ঘর পূরণ করুন");
+    if(amt < 150) return alert("উইদ্রো করার জন্য ন্যূনতম পরিমাণ ১৫০ টাকা হতে হবে!");
+    if(!balances[currentUser]) balances[currentUser]=0;
+    if(amt > balances[currentUser]) return alert("ব্যালেন্স পর্যাপ্ত নয়!");
+
+    let user = users.find(u => u.number === currentUser);
+    let name = user ? user.name : "Unknown";
+
+    balances[currentUser] -= amt; // সবসময় currentUser-এর ব্যালেন্স থেকে কাটা হবে
+    localStorage.setItem("balances", JSON.stringify(balances));
+
+    withdraws.push({name, number, amount: amt, method: method, status: "pending"});
+    localStorage.setItem("withdraws", JSON.stringify(withdraws));
+
+    alert("উত্তোলনের অনুরোধ পাঠানো হয়েছে!");
+    document.getElementById("userBalance").innerText = balances[currentUser];
+    showPage("homePage");
+}
+
+// ---------------- ADMIN ----------------
+function showWithdrawRequestsAdmin(){
+    showPage("adminWithdrawRequests");
+    let box="";
+    withdraws.forEach((w,i)=>{
+        box+=`<div class="req-box">
+            <p>নাম: ${w.name}</p>
+            <p>ফোন নাম্বার: ${w.number}</p>
+            <p>Amount: ${w.amount}</p>
+            <p>পেমেন্ট মেথড: ${w.method}</p>
+            <button onclick="acceptWithdraw(${i})">Accept</button>
+        </div>`;
+    });
+    document.getElementById("adminWithdrawList").innerHTML=box;
+}
+function acceptWithdraw(i){
+    let w=withdraws[i];
+    if(!balances[w.number]) balances[w.number]=0;
+    balances[w.number]-=parseInt(w.amount);
+    if(balances[w.number]<0) balances[w.number]=0;
+    withdraws.splice(i,1);
+    localStorage.setItem("withdraws", JSON.stringify(withdraws));
+    localStorage.setItem("balances", JSON.stringify(balances));
+    showWithdrawRequestsAdmin();
+}
+
+function showPaymentRequestsAdmin(){
+    showPage("adminPaymentRequests");
+    let box="";
+    paymentRequests.forEach((p,i)=>{
+        box+=`<div class="req-box">
+        <p>User: ${p.number}</p>
+        <p>Plan: ${p.planPrice}</p>
+        <p>Daily Income: ${p.dailyIncome}</p>
+        <button onclick="acceptPayment(${i})">Accept</button>
+        </div>`;
+    });
+    document.getElementById("adminPaymentList").innerHTML=box;
+}
+function acceptPayment(i){
+    let p=paymentRequests[i];
+    if(!balances[p.number]) balances[p.number]=0;
+    balances[p.number]+=p.dailyIncome;
+    paymentRequests.splice(i,1);
+    localStorage.setItem("balances", JSON.stringify(balances));
+    localStorage.setItem("paymentRequests", JSON.stringify(paymentRequests));
+    showPaymentRequestsAdmin();
+}
+
+function showBalanceAdjust(){
+    showPage("adminBalanceAdjust");
+    let box="";
+    users.forEach(u=>{
+        box+=`<div class="req-box">
+        <p>User: ${u.number}</p>
+        <input type="number" placeholder="নতুন ব্যালেন্স" id="balance_${u.number}">
+        <button onclick="adjustBalance('${u.number}')">Update</button>
+        </div>`;
+    });
+    document.getElementById("balanceAdjustList").innerHTML=box;
+}
+function adjustBalance(number){
+    let val=document.getElementById(`balance_${number}`).value.trim();
+    if(!val) return alert("মান দিন");
+    balances[number]=parseInt(val);
+    localStorage.setItem("balances", JSON.stringify(balances));
+    alert("Updated!");
+}
+
+// ---------------- LOGOUT ----------------
+function logout(){
+    localStorage.removeItem("loggedUser");
+    currentUser=null;
+    showPage("loginPage");
+}
+</script>
+</body>
+</html>
